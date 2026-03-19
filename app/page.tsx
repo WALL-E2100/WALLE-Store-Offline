@@ -6,7 +6,7 @@ import GameIdChecker from "@/components/game-id-checker";
 import CustomerOrderForm from "@/components/customer-order-form";
 import TopupSelector from "@/components/topup-selector";
 import ModelViewer from "@/components/model-viewer";
-import { Instagram, Mail, ShieldCheck, Zap } from "lucide-react";
+import { Instagram, Facebook, Mail, ShieldCheck, Zap } from "lucide-react";
 import { useState } from "react";
 
 type VerifiedUser = {
@@ -67,12 +67,27 @@ export default function Page() {
                 asChild
               >
                 <a
-                  href="https://instagram.com/walle_store_official"
+                  href="https://www.instagram.com/walle.offical"
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Follow on Instagram"
                 >
                   <Instagram className="w-5 h-5 md:w-6 md:h-6" />
+                </a>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full text-blue-500 hover:text-blue-400 hover:bg-blue-500/10"
+                asChild
+              >
+                <a
+                  href="https://www.facebook.com/share/19zaNYhGkX/?mibextid=wwXIfr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Follow on Facebook"
+                >
+                  <Facebook className="w-5 h-5 md:w-6 md:h-6" />
                 </a>
               </Button>
               <Button
@@ -207,10 +222,16 @@ export default function Page() {
                   WhatsApp
                 </a>
                 <a
-                  href="https://instagram.com/walle_store_official"
+                  href="https://www.instagram.com/walle.offical"
                   className="text-slate-500 hover:text-fuchsia-500 transition-colors"
                 >
                   Instagram
+                </a>
+                <a
+                  href="https://www.facebook.com/share/19zaNYhGkX/?mibextid=wwXIfr"
+                  className="text-slate-500 hover:text-blue-500 transition-colors"
+                >
+                  Facebook
                 </a>
                 <a
                   href="mailto:wallerecharge@gmail.com"
