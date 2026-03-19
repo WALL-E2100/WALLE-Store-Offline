@@ -2,6 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Check } from "lucide-react";
 
 type TopupOption = {
   name: string;
@@ -11,45 +12,41 @@ type TopupOption = {
   note?: string;
 };
 
-// Reduced set of packages for a simpler UI
 const TOPUP_OPTIONS: TopupOption[] = [
-  // Passes
   {
     name: "WEEKLY PASS",
     price: "₹133",
     diamonds: 0,
     category: "pass",
-    note: "💠❤",
+    note: "💠 Regular Bonus",
   },
   {
     name: "TWILIGHT PASS",
     price: "₹700",
     diamonds: 0,
     category: "pass",
-    note: "💠❤",
+    note: "💠 Elite Rewards",
   },
-
-  // Diamond bundles (amount -> price) with optional task notes
   {
     name: "86 💎",
     price: "₹105",
     diamonds: 86,
     category: "diamonds",
-    note: "50💎 task",
+    note: "50💎 task eligible",
   },
   {
     name: "112 💎",
     price: "₹155",
     diamonds: 112,
     category: "diamonds",
-    note: "100💎 task",
+    note: "100💎 task eligible",
   },
   {
     name: "172 💎",
     price: "₹210",
     diamonds: 172,
     category: "diamonds",
-    note: "100💎 task",
+    note: "100💎 task eligible",
   },
   { name: "257 💎", price: "₹315", diamonds: 257, category: "diamonds" },
   {
@@ -57,14 +54,14 @@ const TOPUP_OPTIONS: TopupOption[] = [
     price: "₹360",
     diamonds: 279,
     category: "diamonds",
-    note: "250💎 task",
+    note: "250💎 task eligible",
   },
   {
     name: "344 💎",
     price: "₹420",
     diamonds: 344,
     category: "diamonds",
-    note: "250💎 task",
+    note: "250💎 task eligible",
   },
   { name: "429 💎", price: "₹525", diamonds: 429, category: "diamonds" },
   { name: "514 💎", price: "₹630", diamonds: 514, category: "diamonds" },
@@ -73,7 +70,7 @@ const TOPUP_OPTIONS: TopupOption[] = [
     price: "₹735",
     diamonds: 619,
     category: "diamonds",
-    note: "500💎 task",
+    note: "500💎 task eligible",
   },
   { name: "706 💎", price: "₹840", diamonds: 706, category: "diamonds" },
   { name: "1050 💎", price: "₹1300", diamonds: 1050, category: "diamonds" },
@@ -104,10 +101,10 @@ export default function TopupSelector({
     return (
       <Card
         key={option.name}
-        className={`cursor-pointer transition-all duration-200 border-2 ${
+        className={`group relative cursor-pointer overflow-hidden transition-all duration-300 border ${
           isSelected
-            ? "border-cyan-400 bg-gradient-to-br from-cyan-900/40 to-blue-900/40 ring-2 ring-cyan-400/50"
-            : "border-slate-700/50 bg-slate-800/50 hover:border-secondary/50 hover:bg-slate-700/50"
+            ? "border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/50 scale-[1.02]"
+            : "border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900/80"
         }`}
         onClick={() =>
           onSelect({
@@ -117,38 +114,32 @@ export default function TopupSelector({
           })
         }
       >
-        <CardContent className="p-4">
-          {/* Diamond image only for diamond topups */}
-          {option.category === "diamonds" && (
-            // Make the diamond image cover a larger area of the card so it reads like a visual tile
-            <div className="mb-3 h-36 w-full overflow-hidden rounded">
-              <img
-                src="/diamond-treasure.png"
-                alt="Diamond treasure"
-                className="w-full h-full object-cover drop-shadow-lg"
-              />
+        <CardContent className="p-4 flex flex-col items-center justify-between min-h-[140px]">
+          {isSelected && (
+            <div className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500 text-white shadow-lg">
+              <Check className="h-3 w-3" />
             </div>
           )}
-
-          <div className="text-center">
-            <h3 className="text-white font-semibold text-sm mb-2">
+          
+          <div className="w-full text-center space-y-2">
+            <h3 className={`font-bold transition-colors ${isSelected ? "text-indigo-300" : "text-slate-200"}`}>
               {option.name}
             </h3>
+            
             {option.category === "pass" && (
-              <Badge className="mb-2 bg-purple-600 hover:bg-purple-700 text-white">
-                Special Pass
+              <Badge className="bg-gradient-to-r from-indigo-500 to-fuchsia-500 border-none">
+                PREMIUM PASS
               </Badge>
             )}
-            <div className="text-lg text-green-300 font-bold text-accent mb-1">
+
+            <div className={`text-xl font-black ${isSelected ? "text-white" : "text-indigo-400 group-hover:text-indigo-300 transition-colors"}`}>
               {option.price}
             </div>
+
             {option.note && (
-              <div className="text-xs text-slate-400 mb-2">{option.note}</div>
-            )}
-            {isSelected && (
-              <div className="text-xs text-cyan-300 font-medium">
-                ✓ Selected
-              </div>
+              <p className="text-[10px] uppercase tracking-wider text-slate-500 font-medium">
+                {option.note}
+              </p>
             )}
           </div>
         </CardContent>
@@ -157,23 +148,25 @@ export default function TopupSelector({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Special Passes Section */}
-      <div>
-        <h3 className="text-lg font-semibold text-cyan-400 mb-3">
-          Special Passes
+      <div className="space-y-4">
+        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-fuchsia-500 flex items-center gap-2">
+          <span className="h-[1px] w-8 bg-fuchsia-500/50" />
+          Special Event Passes
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {passes.map(renderTopupCard)}
         </div>
       </div>
 
       {/* Diamonds Section */}
-      <div>
-        <h3 className="text-lg font-semibold text-cyan-400 mb-3">
-          Diamond Packages
+      <div className="space-y-4">
+        <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-indigo-500 flex items-center gap-2">
+          <span className="h-[1px] w-8 bg-indigo-500/50" />
+          Select Diamond Pack
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {diamonds.map(renderTopupCard)}
         </div>
       </div>

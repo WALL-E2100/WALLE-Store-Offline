@@ -59,8 +59,8 @@ export default function ModelViewer({
       />
 
       {/* subtle label — kept minimal and translucent so it doesn't break the visual blend */}
-      <div className="absolute bottom-3 left-3 bg-black/30 px-2 py-1 rounded text-xs">
-        <p className="text-cyan-200 font-medium">{heroName}</p>
+      <div className="absolute bottom-3 left-3 bg-black/30 px-2 py-1 backdrop-blur-sm rounded-lg text-xs border border-white/5">
+        <p className="text-indigo-300 font-bold uppercase tracking-wider">{heroName}</p>
       </div>
     </div>
   );

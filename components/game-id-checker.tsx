@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { Search, User, Globe, Server, Info } from "lucide-react";
 
 type CheckerResult = Record<string, any> | null;
 
@@ -22,7 +23,7 @@ interface GameIdCheckerProps {
 
 export default function GameIdChecker({ onVerified }: GameIdCheckerProps) {
   const { toast } = useToast();
-  const [game] = useState("mobile-legends"); // extend later if you add more games
+  const [game] = useState("mobile-legends");
   const [userId, setUserId] = useState("");
   const [serverId, setServerId] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,8 +33,8 @@ export default function GameIdChecker({ onVerified }: GameIdCheckerProps) {
     e.preventDefault();
     if (!userId || !serverId) {
       toast({
-        title: "Missing info",
-        description: "Please enter both ID and Server.",
+        title: "Missing Information",
+        description: "Please enter both Game ID and Server ID.",
         variant: "destructive",
       });
       return;
@@ -47,12 +48,11 @@ export default function GameIdChecker({ onVerified }: GameIdCheckerProps) {
       });
       if (!res.ok) {
         const msg = await res.text();
-        throw new Error(msg || "Check failed");
+        throw new Error(msg || "Verification failed");
       }
       const data = await res.json();
       setResult(data);
 
-      // Extract user info and notify parent component
       const payload = data?.data ?? data;
       if (payload) {
         onVerified({
@@ -64,13 +64,13 @@ export default function GameIdChecker({ onVerified }: GameIdCheckerProps) {
       }
 
       toast({
-        title: "Lookup complete",
-        description: "Fetched player info successfully.",
+        title: "ID Verified",
+        description: "Successfully retrieved player information.",
       });
     } catch (err: any) {
       toast({
         title: "Error",
-        description: err?.message ?? "Something went wrong.",
+        description: err?.message ?? "Failed to verify ID. Please check and try again.",
         variant: "destructive",
       });
     } finally {
@@ -79,169 +79,128 @@ export default function GameIdChecker({ onVerified }: GameIdCheckerProps) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="userId">User ID</Label>
-        <Input
-          id="userId"
-          placeholder="e.g. 12345678"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-          inputMode="numeric"
-          autoComplete="off"
-        />
-      </div>
+    <div className="space-y-6">
+      <form onSubmit={onSubmit} className="grid md:grid-cols-3 items-end gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="userId" className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Game ID
+          </Label>
+          <div className="relative">
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Input
+              id="userId"
+              className="pl-10 bg-slate-950/50 border-slate-800 focus:border-indigo-500 focus:ring-indigo-500/20"
+              placeholder="e.g. 12345678"
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              inputMode="numeric"
+              autoComplete="off"
+            />
+          </div>
+        </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="serverId">Server ID</Label>
-        <Input
-          id="serverId"
-          placeholder="e.g. 1234"
-          value={serverId}
-          onChange={(e) => setServerId(e.target.value)}
-          inputMode="numeric"
-          autoComplete="off"
-        />
-      </div>
+        <div className="space-y-2">
+          <Label htmlFor="serverId" className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Server ID
+          </Label>
+          <div className="relative">
+            <Server className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Input
+              id="serverId"
+              className="pl-10 bg-slate-950/50 border-slate-800 focus:border-indigo-500 focus:ring-indigo-500/20"
+              placeholder="e.g. 1234"
+              value={serverId}
+              onChange={(e) => setServerId(e.target.value)}
+              inputMode="numeric"
+              autoComplete="off"
+            />
+          </div>
+        </div>
 
-      <div className="flex gap-3">
-        <Button type="submit" disabled={loading}>
-          {loading ? "Checking..." : "Check Name"}
+        <Button 
+          type="submit" 
+          disabled={loading}
+          className="h-10 bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 active:scale-95 transition-all"
+        >
+          {loading ? (
+            <div className="flex items-center gap-2">
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+              Verifying...
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Search className="h-4 w-4" />
+              Verify ID
+            </div>
+          )}
         </Button>
-      </div>
+      </form>
 
       {result && (
-        <Card className="mt-2">
-          <CardContent className="pt-6">
-            {(() => {
-              const payload: any = (result as any)?.data ?? result;
-              const regionMap: Record<string, string> = {
-                MX: "Mexico",
-                US: "United States",
-                BR: "Brazil",
-                ID: "Indonesia",
-                PH: "Philippines",
-                IN: "India",
-                MY: "Malaysia",
-                TH: "Thailand",
-                SG: "Singapore",
-                VN: "Vietnam",
-                // add more as needed
-              };
-              const username = payload?.username ?? payload?.name ?? "Unknown";
-              const id = payload?.id ?? "";
-              const server = payload?.server ?? "";
-              const regionCode = payload?.region ?? "";
-              const regionName =
-                regionMap[regionCode] ?? (regionCode || "Unknown");
+        <div className="mt-8 animate-in fade-in slide-in-from-top-4 duration-500">
+          {(() => {
+            const payload: any = (result as any)?.data ?? result;
+            const username = payload?.username ?? payload?.name ?? "Unknown";
+            const id = payload?.id ?? "";
+            const server = payload?.server ?? "";
+            const regionCode = payload?.region ?? "";
 
-              return (
-                <div className="grid gap-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+            return (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-indigo-500/10 via-transparent to-transparent border border-indigo-500/20">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-full bg-indigo-500/20 flex items-center justify-center border border-indigo-500/40">
+                      <User className="h-6 w-6 text-indigo-400" />
+                    </div>
                     <div>
-                      <div className="text-sm text-muted-foreground">
-                        Player
-                      </div>
-                      <div className="text-lg font-medium">{username}</div>
-                    </div>
-                    <Badge variant="secondary">
-                      {regionName}
-                      {regionCode ? ` (${regionCode})` : ""}
-                    </Badge>
-                  </div>
-
-                  <div className="grid gap-2 md:grid-cols-3">
-                    <div className="rounded-md border p-3">
-                      <div className="text-xs text-muted-foreground">
-                        User ID
-                      </div>
-                      <div className="font-medium">{id || "—"}</div>
-                    </div>
-                    <div className="rounded-md border p-3">
-                      <div className="text-xs text-muted-foreground">
-                        Server
-                      </div>
-                      <div className="font-medium">{server || "—"}</div>
-                    </div>
-                    <div className="rounded-md border p-3">
-                      <div className="text-xs text-muted-foreground">
-                        Region
-                      </div>
-                      <div className="font-medium">
-                        {regionName}
-                        {regionCode ? ` (${regionCode})` : ""}
-                      </div>
+                      <div className="text-xs font-bold uppercase tracking-wider text-indigo-400/60">Verified Player</div>
+                      <div className="text-xl font-black text-white">{username}</div>
                     </div>
                   </div>
-
-                  <div className="grid gap-3">
-                    <h4 className="text-base font-semibold">Shop Events</h4>
-                    {Array.isArray(payload?.shop_events) &&
-                    payload.shop_events.length > 0 ? (
-                      <div className="grid gap-3">
-                        {payload.shop_events.map((evt: any, idx: number) => (
-                          <div key={idx} className="rounded-md border p-3">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="font-medium">
-                                {evt?.title ?? "Event"}
-                              </div>
-                              {evt?.stock_display ? (
-                                <Badge variant="outline">
-                                  Stock: {evt.stock_display}
-                                </Badge>
-                              ) : null}
-                            </div>
-                            {Array.isArray(evt?.goods) &&
-                            evt.goods.length > 0 ? (
-                              <ul className="mt-2 grid gap-2">
-                                {evt.goods.map((g: any, i: number) => (
-                                  <li
-                                    key={`${g?.sku ?? i}`}
-                                    className="flex items-center justify-between rounded-md bg-muted px-3 py-2 text-sm"
-                                  >
-                                    <span className="text-pretty">
-                                      {g?.title ?? "Item"}{" "}
-                                      <span className="text-muted-foreground">
-                                        {g?.reached_limit
-                                          ? "(limit reached)"
-                                          : ""}
-                                      </span>
-                                    </span>
-                                    <span className="text-muted-foreground">
-                                      {g?.sku ?? ""}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <div className="mt-2 text-sm text-muted-foreground">
-                                No goods listed.
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-sm text-muted-foreground">
-                        No shop events available.
-                      </div>
-                    )}
-                  </div>
-
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-sm">
-                      Show raw response
-                    </summary>
-                    <pre className="mt-2 max-h-60 overflow-auto rounded-md bg-muted p-3 text-xs">
-                      {JSON.stringify(result, null, 2)}
-                    </pre>
-                  </details>
+                  <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+                    Status: Online
+                  </Badge>
                 </div>
-              );
-            })()}
-          </CardContent>
-        </Card>
+
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-1">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 uppercase tracking-wide font-bold">
+                      <Info className="h-3 w-3" /> User ID
+                    </div>
+                    <div className="text-lg font-mono text-slate-200">{id}</div>
+                  </div>
+                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-1">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 uppercase tracking-wide font-bold">
+                      <Server className="h-3 w-3" /> Server
+                    </div>
+                    <div className="text-lg font-mono text-slate-200">{server}</div>
+                  </div>
+                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/50 space-y-1 col-span-2 md:col-span-1">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 uppercase tracking-wide font-bold">
+                      <Globe className="h-3 w-3" /> Region
+                    </div>
+                    <div className="text-lg text-slate-200">{regionCode || "International"}</div>
+                  </div>
+                </div>
+
+                {/* Show Event highlight if available */}
+                {Array.isArray(payload?.shop_events) && payload.shop_events.length > 0 && (
+                  <div className="p-4 rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-fuchsia-400 mb-2">Available Events</div>
+                    <div className="flex flex-wrap gap-2">
+                      {payload.shop_events.map((evt: any, idx: number) => (
+                        <div key={idx} className="px-3 py-1 bg-fuchsia-500/20 rounded-full text-xs text-fuchsia-200 border border-fuchsia-500/30">
+                          {evt?.title ?? "Promo Event"}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </div>
       )}
-    </form>
+    </div>
   );
 }
